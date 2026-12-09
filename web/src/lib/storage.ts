@@ -1,11 +1,9 @@
 // Same localStorage keys as the old app.js, so existing users keep their settings.
 export const KEYS = {
-  theme: 'theme', // 'dark' | 'light'
-  autoplay: 'autoplay', // 'on' | 'off' (default on)
-  sidebarRight: 'sidebarRight', // 'on' | 'off'
-  autoHideSidebar: 'autoHideSidebar', // 'on' | 'off'
+  theme: 'theme', // 'light' | 'dark' | 'auto' (default auto)
   perfSaver: 'perfSaver', // 'on' | 'off'
-  wallpaperChoice: 'wallpaperChoice', // file name, empty = random
+  // Music is paused for now (see music/MusicContext.tsx); its keys stay so nothing is lost when it comes back.
+  autoplay: 'autoplay', // 'on' | 'off' (default on)
   trackIdx: 'trackIdx',
   repeatMode: 'repeatMode', // 'all' | 'one' | 'none'
   favorites: 'favorites', // { [photoUrl]: timestamp }

@@ -1,3 +1,4 @@
+// PAUSED: not rendered anywhere right now. See the note above MusicProvider in ../music/MusicContext.tsx.
 import { Button } from 'glisse'
 import { PauseIcon, PlayIcon, RepeatIcon, RepeatOneIcon } from '../components/icons'
 import { ResponsivePanel } from '../components/ResponsivePanel'

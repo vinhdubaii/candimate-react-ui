@@ -28,5 +28,3 @@ function extractPhotos(data: unknown): Photo[] {
 export async function fetchAlbumPhotos(year: string, file: string): Promise<Photo[]> {
   return extractPhotos(await getJson<unknown>(`/data/${seg(year)}/albums/${seg(file)}`))
 }
-
-export const fetchWallpapers = () => getJson<string[]>('/themes/manifest.json')

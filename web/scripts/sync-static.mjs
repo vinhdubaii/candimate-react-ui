@@ -10,7 +10,6 @@ const pub = resolve(here, '..', 'public')
 
 const entries = [
   'data',
-  'themes',
   'icons',
   'favicon.png',
   'darkmode-icon.png',

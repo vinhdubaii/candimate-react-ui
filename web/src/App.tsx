@@ -1,13 +1,14 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
-import { Spinner } from 'glisse'
 import { useAuth } from './auth/AuthContext'
-import { Wallpaper } from './components/Wallpaper'
 import { AppShell } from './components/AppShell'
+import { Spinner } from './components/Spinner'
 import { SlideshowProvider } from './slideshow/SlideshowContext'
 import { AlbumView } from './routes/AlbumView'
-import { Albums } from './routes/Albums'
 import { Home } from './routes/Home'
+import { Saved } from './routes/Saved'
+import { Search } from './routes/Search'
+import { DisplaySettings, ProfileSettings, Settings } from './routes/Settings'
 
 // The login page is the original static /welcome.html (kept as it was), not a React route.
 // Both pages share the same Supabase session in localStorage, so signing in there carries over here.
@@ -20,7 +21,7 @@ function RequireAuth() {
   if (loading || signedOut) {
     return (
       <div className="center-screen">
-        <Spinner size="lg" aria-label="Đang tải" />
+        <Spinner />
       </div>
     )
   }
@@ -31,17 +32,22 @@ export default function App() {
   return (
     <BrowserRouter>
       <SlideshowProvider>
-      <Wallpaper />
-      <Routes>
-        <Route element={<RequireAuth />}>
-          <Route element={<AppShell />}>
-            <Route path="/" element={<Home />} />
-            <Route path="/albums" element={<Albums />} />
-            <Route path="/albums/:id" element={<AlbumView />} />
+        <Routes>
+          <Route element={<RequireAuth />}>
+            <Route element={<AppShell />}>
+              <Route path="/" element={<Home />} />
+              <Route path="/search" element={<Search />} />
+              <Route path="/albums" element={<Navigate to="/search" replace />} />
+              <Route path="/albums/:id" element={<AlbumView />} />
+              <Route path="/saved" element={<Saved />} />
+              <Route path="/settings" element={<Settings />}>
+                <Route index element={<ProfileSettings />} />
+                <Route path="display" element={<DisplaySettings />} />
+              </Route>
+            </Route>
           </Route>
-        </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       </SlideshowProvider>
     </BrowserRouter>
   )

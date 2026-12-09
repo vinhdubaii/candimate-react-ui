@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { Button, Glass } from 'glisse'
 import type { PhotoItem } from '../data/DataContext'
 import { useSlideshow } from '../slideshow/SlideshowContext'
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, PauseIcon, PlayIcon } from './icons'
@@ -54,7 +53,6 @@ function SlideshowView({ items, progress, onClose }: { items: PhotoItem[]; progr
     <dialog
       ref={dialogRef}
       className="slideshow"
-      data-theme="dark"
       aria-label="Trình chiếu ảnh"
       onCancel={(e) => {
         e.preventDefault()
@@ -81,16 +79,25 @@ function SlideshowView({ items, progress, onClose }: { items: PhotoItem[]; progr
         ))}
       </div>
 
-      <Glass className="slideshow-bar">
-        <Button icon={<ChevronLeftIcon />} aria-label="Ảnh trước" onClick={() => go(-1)} />
-        <Button
-          icon={paused ? <PlayIcon /> : <PauseIcon />}
+      <div className="slideshow-bar">
+        <button type="button" className="icon-btn on-photo" aria-label="Ảnh trước" onClick={() => go(-1)}>
+          <ChevronLeftIcon />
+        </button>
+        <button
+          type="button"
+          className="icon-btn on-photo"
           aria-label={paused ? 'Tiếp tục' : 'Tạm dừng'}
           onClick={() => setPaused((p) => !p)}
-        />
-        <Button icon={<ChevronRightIcon />} aria-label="Ảnh sau" onClick={() => go(1)} />
-        <Button icon={<CloseIcon />} aria-label="Đóng trình chiếu" onClick={onClose} autoFocus />
-      </Glass>
+        >
+          {paused ? <PlayIcon /> : <PauseIcon />}
+        </button>
+        <button type="button" className="icon-btn on-photo" aria-label="Ảnh sau" onClick={() => go(1)}>
+          <ChevronRightIcon />
+        </button>
+        <button type="button" className="icon-btn on-photo" aria-label="Đóng trình chiếu" onClick={onClose} autoFocus>
+          <CloseIcon />
+        </button>
+      </div>
     </dialog>
   )
 }

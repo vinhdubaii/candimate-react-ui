@@ -3,8 +3,6 @@ import { createRoot } from 'react-dom/client'
 import { AuthProvider } from './auth/AuthContext'
 import { DataProvider } from './data/DataContext'
 import { FavoritesProvider } from './favorites/FavoritesContext'
-import { MusicProvider } from './music/MusicContext'
-import { PanelsProvider } from './panels/PanelsContext'
 import { ViewerProvider } from './viewer/ViewerContext'
 import { SettingsProvider } from './settings/SettingsContext'
 import App from './App'
@@ -17,19 +15,16 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
   })
 }
 
+// The music player is paused: MusicProvider / PanelsProvider are intentionally not mounted (see music/MusicContext.tsx).
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <SettingsProvider>
       <AuthProvider>
         <DataProvider>
           <FavoritesProvider>
-            <MusicProvider>
-              <PanelsProvider>
-                <ViewerProvider>
-                  <App />
-                </ViewerProvider>
-              </PanelsProvider>
-            </MusicProvider>
+            <ViewerProvider>
+              <App />
+            </ViewerProvider>
           </FavoritesProvider>
         </DataProvider>
       </AuthProvider>

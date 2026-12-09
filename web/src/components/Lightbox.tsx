@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import { Button, Glass } from 'glisse'
 import { albumLabel } from '../data/DataContext'
 import { useFavorites } from '../favorites/FavoritesContext'
+import { downloadPhoto } from '../lib/download'
 import { useViewer } from '../viewer/ViewerContext'
 import {
   BookmarkIcon,
@@ -17,22 +17,6 @@ import {
 const ZOOM = 3
 const DRAG_THRESHOLD = 6 // px of movement before a press counts as a drag, not a tap
 const clamp = (v: number, max: number) => Math.min(max, Math.max(-max, v))
-
-async function downloadPhoto(url: string, filename: string) {
-  try {
-    const blob = await fetch(url).then((r) => r.blob())
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(blob)
-    a.download = filename
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000)
-  } catch {
-    // cross-origin fetch can fail; opening the image still lets the person save it
-    window.open(url, '_blank', 'noopener')
-  }
-}
 
 interface Drag {
   sx: number
@@ -58,15 +42,14 @@ export function Lightbox() {
 
   const active = session !== null
 
-  // A modal <dialog> goes in the top layer, so the viewer opens above any panel that is still open.
+  // A modal <dialog> goes in the top layer, so the viewer opens above everything else.
   useEffect(() => {
     if (active && dialogRef.current && !dialogRef.current.open) dialogRef.current.showModal()
   }, [active])
 
   useEffect(() => {
     if (!active) return
-    // Capture phase + stopImmediatePropagation: Escape must close only the viewer,
-    // not the panel the person opened it from (which also listens for Escape).
+    // Capture phase + stopImmediatePropagation: Escape must close only the viewer.
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close()
       else if (e.key === 'ArrowLeft') step(-1)
@@ -146,7 +129,6 @@ export function Lightbox() {
     <dialog
       ref={dialogRef}
       className="lightbox"
-      data-theme="dark"
       data-zoomed={zoomed || undefined}
       aria-label={photo.name}
       onCancel={(e) => {
@@ -174,40 +156,54 @@ export function Lightbox() {
       />
 
       <div className="lightbox-top">
-        <Button
-          icon={zoomed ? <ZoomOutIcon /> : <ZoomInIcon />}
+        <button
+          type="button"
+          className="icon-btn on-photo"
           aria-label={zoomed ? 'Thu nhỏ' : 'Phóng to'}
           onClick={toggleZoom}
-        />
-        <Button
-          icon={<InfoIcon />}
+        >
+          {zoomed ? <ZoomOutIcon /> : <ZoomInIcon />}
+        </button>
+        <button
+          type="button"
+          className="icon-btn on-photo"
+          data-active={infoOpen || undefined}
           aria-label="Thông tin ảnh"
           aria-pressed={infoOpen}
-          variant={infoOpen ? 'filled' : 'glass'}
           onClick={() => setInfoSrc(infoOpen ? null : src)}
-        />
-        <Button
-          icon={<BookmarkIcon filled={fav} />}
-          aria-label={fav ? 'Bỏ yêu thích' : 'Yêu thích'}
+        >
+          <InfoIcon />
+        </button>
+        <button
+          type="button"
+          className="icon-btn on-photo"
+          data-active={fav || undefined}
+          aria-label={fav ? 'Bỏ lưu' : 'Lưu'}
           aria-pressed={fav}
-          variant={fav ? 'filled' : 'glass'}
           onClick={() => toggle(photo.url)}
-        />
-        <Button
-          icon={<DownloadIcon />}
+        >
+          <BookmarkIcon filled={fav} />
+        </button>
+        <button
+          type="button"
+          className="icon-btn on-photo"
           aria-label="Tải ảnh"
-          loading={downloading}
+          disabled={downloading}
           onClick={async () => {
             setDownloading(true)
             await downloadPhoto(src, photo.name + '.jpg')
             setDownloading(false)
           }}
-        />
-        <Button icon={<CloseIcon />} aria-label="Đóng" onClick={close} autoFocus />
+        >
+          <DownloadIcon />
+        </button>
+        <button type="button" className="icon-btn on-photo" aria-label="Đóng" onClick={close} autoFocus>
+          <CloseIcon />
+        </button>
       </div>
 
       {infoOpen && (
-        <Glass className="lightbox-info" role="status">
+        <div className="lightbox-info" role="status">
           <div>
             <span>Album</span>
             <strong>{albumLabel(album)}</strong>
@@ -216,19 +212,23 @@ export function Lightbox() {
             <span>Ảnh</span>
             <strong>{photo.name}</strong>
           </div>
-        </Glass>
+        </div>
       )}
 
-      <Glass className="lightbox-bar" data-hidden={zoomed || undefined}>
-        <Button icon={<ChevronLeftIcon />} aria-label="Ảnh trước" onClick={() => step(-1)} />
+      <div className="lightbox-bar" data-hidden={zoomed || undefined}>
+        <button type="button" className="icon-btn on-photo" aria-label="Ảnh trước" onClick={() => step(-1)}>
+          <ChevronLeftIcon />
+        </button>
         <div className="lightbox-caption">
           <strong>{photo.name}</strong>
           <span>
             {albumLabel(album)} · {session.index + 1} / {session.items.length}
           </span>
         </div>
-        <Button icon={<ChevronRightIcon />} aria-label="Ảnh sau" onClick={() => step(1)} />
-      </Glass>
+        <button type="button" className="icon-btn on-photo" aria-label="Ảnh sau" onClick={() => step(1)}>
+          <ChevronRightIcon />
+        </button>
+      </div>
     </dialog>
   )
 }

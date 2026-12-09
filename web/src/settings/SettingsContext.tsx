@@ -1,54 +1,45 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useMediaQuery } from '../lib/useMediaQuery'
 import { KEYS, readString, writeString } from '../lib/storage'
 
+export type ThemeChoice = 'light' | 'dark' | 'auto'
+
 export interface Settings {
-  dark: boolean
-  autoplay: boolean
-  sidebarRight: boolean
-  autoHideSidebar: boolean
+  /** 'auto' follows the device */
+  theme: ThemeChoice
+  /** turns off the glass effect (search field, tab bar) and animations */
   perfSaver: boolean
-  /** wallpaper file name; '' means a random one each visit */
-  wallpaperChoice: string
 }
 
 interface SettingsValue extends Settings {
+  /** the theme actually in use: 'auto' resolved against the device */
+  dark: boolean
   set: <K extends keyof Settings>(key: K, value: Settings[K]) => void
 }
 
 const SettingsContext = createContext<SettingsValue | null>(null)
 
+function loadTheme(): ThemeChoice {
+  const v = readString(KEYS.theme)
+  return v === 'light' || v === 'dark' ? v : 'auto'
+}
+
 function load(): Settings {
   return {
-    dark: readString(KEYS.theme) === 'dark',
-    autoplay: readString(KEYS.autoplay) !== 'off',
-    sidebarRight: readString(KEYS.sidebarRight) === 'on',
-    autoHideSidebar: readString(KEYS.autoHideSidebar) === 'on',
+    theme: loadTheme(),
     perfSaver: readString(KEYS.perfSaver) === 'on',
-    wallpaperChoice: readString(KEYS.wallpaperChoice) ?? '',
   }
 }
 
-const onOff = (v: boolean) => (v ? 'on' : 'off')
-
 function persist<K extends keyof Settings>(key: K, value: Settings[K]) {
-  switch (key) {
-    case 'dark':
-      return writeString(KEYS.theme, value ? 'dark' : 'light')
-    case 'autoplay':
-      return writeString(KEYS.autoplay, onOff(value as boolean))
-    case 'sidebarRight':
-      return writeString(KEYS.sidebarRight, onOff(value as boolean))
-    case 'autoHideSidebar':
-      return writeString(KEYS.autoHideSidebar, onOff(value as boolean))
-    case 'perfSaver':
-      return writeString(KEYS.perfSaver, onOff(value as boolean))
-    case 'wallpaperChoice':
-      return writeString(KEYS.wallpaperChoice, (value as string) || null)
-  }
+  if (key === 'theme') return writeString(KEYS.theme, value as ThemeChoice)
+  if (key === 'perfSaver') return writeString(KEYS.perfSaver, value ? 'on' : 'off')
 }
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings>(load)
+  const deviceDark = useMediaQuery('(prefers-color-scheme: dark)')
+  const dark = settings.theme === 'auto' ? deviceDark : settings.theme === 'dark'
 
   const set = useCallback(<K extends keyof Settings>(key: K, value: Settings[K]) => {
     setSettings((prev) => ({ ...prev, [key]: value }))
@@ -58,12 +49,12 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   // glisse reads data-theme and data-glisse-refraction from <html>.
   useEffect(() => {
     const root = document.documentElement
-    root.dataset.theme = settings.dark ? 'dark' : 'light'
+    root.dataset.theme = dark ? 'dark' : 'light'
     root.dataset.glisseRefraction = settings.perfSaver ? 'off' : 'on'
     root.classList.toggle('perf-saver', settings.perfSaver)
-  }, [settings.dark, settings.perfSaver])
+  }, [dark, settings.perfSaver])
 
-  const value = useMemo<SettingsValue>(() => ({ ...settings, set }), [settings, set])
+  const value = useMemo<SettingsValue>(() => ({ ...settings, dark, set }), [settings, dark, set])
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>
 }
 

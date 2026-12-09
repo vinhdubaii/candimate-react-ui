@@ -1,6 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { KEYS, readString, writeString } from '../lib/storage'
-import { useSettings } from '../settings/SettingsContext'
 
 export interface Track {
   src: string
@@ -53,8 +52,16 @@ function initialRepeat(): RepeatMode {
   return v === 'one' || v === 'none' ? v : 'all'
 }
 
+/**
+ * PAUSED. The music player is switched off for now: nothing mounts this provider, so no <audio> is
+ * created and nothing listens for the first tap. To bring it back:
+ *   1. wrap the app in <MusicProvider> (main.tsx)
+ *   2. wrap it in <PanelsProvider> too and render <MusicPanel /> inside the shell
+ *   3. add a button that calls usePanels().toggle('music') to the nav
+ *   4. add a "Tự phát nhạc" switch that writes KEYS.autoplay
+ */
 export function MusicProvider({ children }: { children: ReactNode }) {
-  const { autoplay } = useSettings()
+  const autoplay = readString(KEYS.autoplay) !== 'off'
   const [audio] = useState(() => {
     const a = new Audio()
     a.preload = 'none'

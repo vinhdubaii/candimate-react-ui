@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 
-export type PanelName = 'search' | 'music' | 'account' | 'settings'
+// Only the (paused) music panel still uses this; everything else is a page now.
+export type PanelName = 'music'
 
 interface PanelsValue {
   panel: PanelName | null
@@ -11,7 +12,7 @@ interface PanelsValue {
 
 const PanelsContext = createContext<PanelsValue | null>(null)
 
-/** One panel at a time, like the old unified modal system. */
+/** One panel at a time. Not mounted while the music player is paused. */
 export function PanelsProvider({ children }: { children: ReactNode }) {
   const [panel, setPanel] = useState<PanelName | null>(null)
   const open = useCallback((name: PanelName) => setPanel(name), [])

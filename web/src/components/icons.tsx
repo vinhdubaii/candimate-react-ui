@@ -87,3 +87,15 @@ export const AlbumsIcon = (p: IconProps) => (
 export const SlideshowIcon = (p: IconProps) => (
   <Svg {...p}><rect x="3" y="4" width="18" height="14" rx="2" /><path d="M10 9v4l4-2zM8 21h8" /></Svg>
 )
+export const PlusIcon = (p: IconProps) => (
+  <Svg {...p}><rect x="3" y="3" width="18" height="18" rx="5" /><path d="M12 8v8M8 12h8" /></Svg>
+)
+export const MoreIcon = (p: IconProps) => (
+  <Svg {...p} fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></Svg>
+)
+export const ChevronDownIcon = (p: IconProps) => (
+  <Svg {...p}><path d="m6 9 6 6 6-6" /></Svg>
+)
+export const ArrowUpRightIcon = (p: IconProps) => (
+  <Svg {...p}><path d="M7 17 17 7M8 7h9v9" /></Svg>
+)

@@ -1,15 +1,14 @@
 import { useEffect, useMemo } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Button, Glass, Spinner } from 'glisse'
+import { Link, useParams } from 'react-router-dom'
 import { Gallery } from '../components/Gallery'
 import { ChevronLeftIcon, SlideshowIcon } from '../components/icons'
+import { Spinner } from '../components/Spinner'
 import { useData } from '../data/DataContext'
 import { useStartSlideshow } from '../slideshow/SlideshowContext'
 
 export function AlbumView() {
   const { id } = useParams()
   const { status, albums } = useData()
-  const navigate = useNavigate()
   const startSlideshow = useStartSlideshow()
   const album = albums.find((a) => a.id === id)
   const items = useMemo(() => album?.photos.map((photo) => ({ photo, album })) ?? [], [album])
@@ -21,15 +20,17 @@ export function AlbumView() {
   if (status === 'loading') {
     return (
       <div className="page-status">
-        <Spinner size="lg" aria-label="Đang tải" />
+        <Spinner />
       </div>
     )
   }
   if (!album) {
     return (
       <div className="page">
-        <p className="panel-empty">Không tìm thấy album này.</p>
-        <Link to="/albums">← Về danh sách album</Link>
+        <p className="empty">Không tìm thấy album này.</p>
+        <Link to="/search" className="link">
+          ← Về danh sách album
+        </Link>
       </div>
     )
   }
@@ -37,20 +38,23 @@ export function AlbumView() {
   return (
     <div className="page">
       <header className="album-header">
-        <Button icon={<ChevronLeftIcon size={16} />} onClick={() => navigate('/albums')}>
-          Albums
-        </Button>
-        <Glass className="album-heading">
+        <Link to="/search" className="icon-btn" aria-label="Quay lại">
+          <ChevronLeftIcon size={22} />
+        </Link>
+        <div className="album-heading">
           <h1>
             {album.emoji} {album.title}
           </h1>
-          <span>
+          <span className="muted">
             {album.date} · {album.photos.length} ảnh
           </span>
-        </Glass>
-        <Button icon={<SlideshowIcon size={18} />} aria-label="Trình chiếu album" onClick={startSlideshow} />
+        </div>
+        <button type="button" className="btn" onClick={startSlideshow}>
+          <SlideshowIcon size={18} />
+          <span>Trình chiếu</span>
+        </button>
       </header>
-      <Gallery items={items} />
+      <Gallery items={items} inAlbum />
     </div>
   )
 }
