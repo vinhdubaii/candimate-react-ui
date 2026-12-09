@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Candimate – Meet the internet, again.</title>
+<meta name="description" content="Candimate là nền tảng lưu trữ và tìm lại kỷ yếu ảnh học đường của Trường THPT Lộc Hiệp. Đăng nhập bằng tài khoản Google của trường để xem lại từng khoảnh khắc, sự kiện và hoạt động trong năm học.">
+<meta name="google-site-verification" content="DIhN-bt_UNeeDKioqWwIZ2AnDBG_rHtIvaIOxsUh3IM" />
+<link rel="canonical" href="https://candimate.pages.dev/">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Candimate">
+<meta property="og:title" content="Candimate – Kỷ yếu ảnh học đường THPT Lộc Hiệp">
+<meta property="og:description" content="Lưu giữ và tìm lại từng khoảnh khắc học đường của Trường THPT Lộc Hiệp. Đăng nhập để xem kỷ yếu ảnh của trường.">
+<meta property="og:url" content="https://candimate.pages.dev/">
+<meta property="og:image" content="https://candimate.pages.dev/icons/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:locale" content="vi_VN">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Candimate – Kỷ yếu ảnh học đường THPT Lộc Hiệp">
+<meta name="twitter:description" content="Lưu giữ và tìm lại từng khoảnh khắc học đường của Trường THPT Lộc Hiệp.">
+<meta name="twitter:image" content="https://candimate.pages.dev/icons/icon-512.png">
+
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Candimate",
+  "url": "https://candimate.pages.dev/",
+  "description": "Nền tảng lưu trữ và tìm lại kỷ yếu ảnh học đường của Trường THPT Lộc Hiệp.",
+  "applicationCategory": "PhotoEditingApplication",
+  "operatingSystem": "Web",
+  "inLanguage": "vi",
+  "image": "https://candimate.pages.dev/icons/icon-512.png",
+  "publisher": {
+    "@type": "EducationalOrganization",
+    "name": "Trường THPT Lộc Hiệp"
+  }
+}
+</script>
+<style>
+  :root{
+    --red:#FF3333;
+    --indigo:#3139FB;
+    --blue:#0047FF;
+    --cream:#FFFADD;
+    --black:#050507;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{
+    height:100%;
+    background:var(--black);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    overflow:hidden;
+  }
+
+  /* ---------- STAGE ---------- */
+  #stage{
+    position:fixed;
+    inset:0;
+    background:var(--black);
+    z-index:20;
+    transition:opacity .7s ease;
+  }
+  #stage.hide{
+    opacity:0;
+    pointer-events:none;
+  }
+
+  /* ---------- START OVERLAY ---------- */
+  #startOverlay{
+    position:absolute;
+    inset:0;
+    z-index:30;
+    background:var(--black);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:22px;
+    transition:opacity .5s ease;
+  }
+  #startOverlay.hide{
+    opacity:0;
+    pointer-events:none;
+  }
+  /* Khoá cứng mọi phần tử con (kể cả startBtn.ready tự bật pointer-events
+     riêng) để không đè và chặn click của các nút phía sau, ví dụ #nextBtn. */
+  #startOverlay.hide *{
+    pointer-events:none !important;
+  }
+  .start-orb{
+    width:64px;height:64px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #6c86ff, var(--indigo) 45%, var(--blue) 75%, transparent 78%);
+    filter:blur(1px);
+    box-shadow:0 0 40px 10px rgba(49,57,251,.55);
+    animation:orbBreatheSmall 2.6s ease-in-out infinite;
+  }
+  @keyframes orbBreatheSmall{
+    0%,100%{transform:scale(1);}
+    50%{transform:scale(1.15);}
+  }
+  #turnstileHeading{
+    color:var(--cream);
+    font-size:15px;
+    font-weight:700;
+    letter-spacing:.02em;
+    text-align:center;
+    opacity:.9;
+  }
+  #startBtn{
+    font-family:inherit;
+    font-size:15px;
+    font-weight:700;
+    letter-spacing:.01em;
+    color:var(--black);
+    background:var(--cream);
+    border:none;
+    border-radius:999px;
+    padding:13px 28px;
+    cursor:pointer;
+    opacity:0;
+    transform:translateY(6px) scale(.96);
+    pointer-events:none;
+    transition:opacity .35s ease, transform .35s ease, box-shadow .25s ease;
+  }
+  #startBtn.ready{
+    opacity:1;
+    transform:translateY(0) scale(1);
+    pointer-events:auto;
+  }
+  #startBtn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 8px 24px rgba(255,250,221,.18);
+  }
+  #startBtn:active{
+    transform:translateY(0px) scale(.97);
+  }
+
+  /* ---------- MADE BY FOOTER (đáy màn hình check bot) ---------- */
+  #madeByFooter{
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:28px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+  }
+  .made-by-label{
+    font-size:12px;
+    font-weight:500;
+    color:rgba(255,250,221,.5);
+    letter-spacing:.02em;
+  }
+  .made-by-link{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    text-decoration:none;
+    color:var(--cream);
+    font-size:13px;
+    font-weight:700;
+    opacity:.85;
+    transition:opacity .2s ease;
+  }
+  .made-by-link:hover{
+    opacity:1;
+  }
+  .made-by-avatar{
+    width:22px;
+    height:22px;
+    border-radius:50%;
+    display:block;
+    object-fit:cover;
+    box-shadow:0 0 0 1px rgba(255,250,221,.25);
+  }
+
+  /* ---------- PHASE 1: blended breathing orb ---------- */
+  #introOrb{
+    position:absolute;
+    top:50%; left:50%;
+    width:126px;
+    height:126px;
+    margin:-63px 0 0 -63px;
+    border-radius:58% 42% 55% 45% / 45% 55% 45% 55%;
+    overflow:hidden;
+    filter:blur(7px);
+    opacity:0;
+    z-index:5;
+    background:radial-gradient(circle, #1c1fb0, #0047FF 80%);
+    box-shadow:0 0 50px 14px rgba(49,57,251,.35);
+  }
+  #introOrb.breathe{
+    opacity:1;
+    animation:orbFloat 8.4s ease-in-out infinite, blobMorph 5.2s ease-in-out infinite;
+  }
+  #introOrb.fadeout{
+    animation:none;
+    opacity:0;
+    transition:opacity .5s ease;
+  }
+  @keyframes orbFloat{
+    0%{   transform:scale(1); }
+    14%{  transform:scale(1.08); }
+    29%{  transform:scale(.92); }
+    43%{  transform:scale(1.16); }
+    58%{  transform:scale(.88); }
+    72%{  transform:scale(1.12); }
+    86%{  transform:scale(.95); }
+    100%{ transform:scale(1); }
+  }
+  @keyframes blobMorph{
+    0%{   border-radius:58% 42% 55% 45% / 45% 55% 45% 55%; }
+    20%{  border-radius:36% 64% 42% 58% / 62% 38% 68% 32%; }
+    38%{  border-radius:64% 36% 30% 70% / 42% 58% 30% 70%; }
+    55%{  border-radius:42% 58% 68% 32% / 68% 32% 55% 45%; }
+    73%{  border-radius:66% 34% 46% 54% / 34% 66% 40% 60%; }
+    88%{  border-radius:34% 66% 58% 42% / 58% 42% 64% 36%; }
+    100%{ border-radius:58% 42% 55% 45% / 45% 55% 45% 55%; }
+  }
+  #introOrb .orb-colors{
+    position:absolute;
+    inset:-45%;
+    background-image:
+      radial-gradient(circle, var(--red) 0%, rgba(255,51,51,0) 62%),
+      radial-gradient(circle, var(--indigo) 0%, rgba(49,57,251,0) 62%),
+      radial-gradient(circle, var(--blue) 0%, rgba(0,71,255,0) 62%),
+      radial-gradient(circle, var(--cream) 0%, rgba(255,250,221,0) 58%);
+    background-repeat:no-repeat;
+    background-size:65% 65%, 70% 70%, 68% 68%, 50% 50%;
+    background-position:22% 30%, 72% 22%, 30% 76%, 66% 68%;
+    animation:orbColorsDrift 6.5s ease-in-out infinite;
+    opacity:.95;
+  }
+  @keyframes orbColorsDrift{
+    0%{   background-position:22% 30%, 72% 22%, 30% 76%, 66% 68%; }
+    25%{  background-position:42% 58%, 54% 42%, 56% 38%, 40% 54%; }
+    50%{  background-position:72% 26%, 24% 70%, 66% 64%, 28% 30%; }
+    75%{  background-position:46% 66%, 60% 30%, 34% 54%, 56% 44%; }
+    100%{ background-position:22% 30%, 72% 22%, 30% 76%, 66% 68%; }
+  }
+
+  /* ---------- PHASE 2: full-screen animated gradient ---------- */
+  #gradientBg{
+    position:absolute;
+    inset:0;
+    z-index:2;
+    clip-path:circle(0px at 50% 50%);
+    background:linear-gradient(135deg, #10184a, #0047FF);
+    overflow:hidden;
+    transition:clip-path 1.05s cubic-bezier(.16,.84,.3,1);
+  }
+  #gradientBg.reveal{
+    clip-path:circle(120% at 50% 50%);
+  }
+  #gradient{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    display:block;
+  }
+  /* ---------- LOGO (centered, slides up + unblurs) ---------- */
+  #logoWrap{
+    position:absolute;
+    inset:0;
+    z-index:6;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    pointer-events:none;
+  }
+  #logoWrap img{
+    width:84px;
+    height:84px;
+    display:block;
+    opacity:0;
+    transform:translateY(30px);
+    filter:blur(16px) drop-shadow(0 6px 24px rgba(0,0,0,.25));
+    transition:opacity .6s ease, transform .6s ease, filter .6s ease;
+  }
+  #logoWrap.show img{
+    opacity:1;
+    transform:translateY(0);
+    filter:blur(0) drop-shadow(0 6px 24px rgba(0,0,0,.25));
+  }
+  #logoWrap.hide img{
+    opacity:0;
+    transform:translateY(-14px);
+    filter:blur(10px);
+    transition:opacity .35s ease, transform .35s ease, filter .35s ease;
+  }
+
+  /* ---------- HEADLINE (word-by-word rise + blur) ---------- */
+  #headline{
+    position:absolute;
+    inset:0;
+    z-index:6;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:30px;
+    text-align:center;
+    padding:0 24px;
+    pointer-events:none;
+  }
+  #headline h1{
+    font-size:clamp(28px, 5.2vw, 48px);
+    font-weight:800;
+    line-height:1.14;
+    color:var(--cream);
+    letter-spacing:-.01em;
+  }
+  #headline .line{ display:block; }
+  #headline .word{
+    display:inline-block;
+    opacity:0;
+    transform:translateY(26px);
+    filter:blur(12px);
+    transition:opacity .55s ease, transform .55s ease, filter .55s ease;
+  }
+  #headline.show .word{
+    opacity:1;
+    transform:translateY(0);
+    filter:blur(0);
+  }
+  #headline .word:nth-child(1){ transition-delay:0s; }
+  #headline .line:nth-child(2) .word:nth-child(1){ transition-delay:.12s; }
+  #headline .line:nth-child(2) .word:nth-child(2){ transition-delay:.24s; }
+
+  #nextBtn{
+    width:52px;
+    height:52px;
+    border-radius:50%;
+    border:none;
+    background:var(--cream);
+    color:var(--blue);
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 6px 20px rgba(0,0,0,.18);
+    opacity:0;
+    transform:translateY(14px);
+    transition:opacity .5s ease, transform .5s ease, box-shadow .25s ease, background .25s ease;
+    pointer-events:none;
+  }
+  #headline.show-btn #nextBtn{
+    opacity:1;
+    transform:translateY(0);
+    pointer-events:auto;
+  }
+  #nextBtn:hover{
+    transform:translateY(-3px) scale(1.04);
+  }
+  #nextBtn:active{
+    transform:translateY(0) scale(.95);
+  }
+  #nextBtn svg{ width:20px; height:20px; }
+
+  /* ---------- PLACEHOLDER SITE BEHIND ---------- */
+  #site{
+    position:fixed;
+    inset:0;
+    z-index:1;
+    background:#0b0b10;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--cream);
+    text-align:center;
+    padding:24px;
+  }
+  #site p{
+    max-width:480px;
+    opacity:.6;
+    font-size:14px;
+    line-height:1.6;
+  }
+
+  /* ---------- LOGIN SCREEN (nền NEAT vẫn giữ nguyên phía sau) ---------- */
+  #loginScreen{
+    position:absolute;
+    inset:0;
+    z-index:7;
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:24px;
+    opacity:0;
+    transition:opacity .5s ease;
+  }
+  #loginScreen.show{
+    display:flex;
+    opacity:1;
+  }
+  #loginScreen .login-logo{
+    width:56px;
+    height:56px;
+    margin-bottom:18px;
+    filter:drop-shadow(0 4px 16px rgba(0,0,0,.25));
+  }
+  #loginScreen h2{
+    font-size:clamp(22px, 3.2vw, 28px);
+    font-weight:800;
+    color:var(--cream);
+    margin-bottom:8px;
+  }
+  #loginScreen .login-sub{
+    font-size:14px;
+    color:rgba(255,250,221,.7);
+    max-width:320px;
+    line-height:1.5;
+    margin-bottom:30px;
+  }
+  .google-btn{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    font-family:inherit;
+    font-size:15px;
+    font-weight:700;
+    color:var(--black);
+    background:var(--cream);
+    border:none;
+    border-radius:999px;
+    padding:13px 26px;
+    cursor:pointer;
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .google-btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 8px 24px rgba(255,250,221,.18);
+  }
+  .google-btn:active{
+    transform:translateY(0) scale(.97);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    #introOrb, #introOrb .orb-colors, .start-orb{ animation:none !important; }
+  }
+</style>
+</head>
+<body>
+
+  <div id="site">
+    <p>Đây là nội dung trang web chính của bạn — nằm phía sau màn hình chào mừng. Thay thế phần này bằng nội dung thật.</p>
+  </div>
+
+  <div id="stage">
+    <div id="introOrb"><div class="orb-colors"></div></div>
+
+    <div id="gradientBg">
+      <canvas id="gradient"></canvas>
+    </div>
+
+    <div id="logoWrap">
+      <img src="/darkmode-icon.png" alt="Logo">
+    </div>
+
+    <div id="headline">
+      <h1>
+        <span class="line"><span class="word">Meet</span> <span class="word">the</span></span>
+        <span class="line"><span class="word">internet,</span> <span class="word">again.</span></span>
+      </h1>
+      <button id="nextBtn" aria-label="Tiếp tục">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <div id="loginScreen">
+      <img src="/darkmode-icon.png" alt="Logo" class="login-logo">
+      <h2>Đăng nhập để tiếp tục</h2>
+      <p class="login-sub">Bạn cần đăng nhập bằng Google để xem thư viện ảnh.</p>
+      <button id="googleBtn" class="google-btn">
+        <svg viewBox="0 0 48 48" width="20" height="20">
+          <path fill="#FFC107" d="M43.6 20.5H42V20.4H24v7.2h11.3C33.7 32 29.3 35 24 35c-6.1 0-11-4.9-11-11s4.9-11 11-11c2.6 0 5 .9 6.9 2.5l5.1-5.1C32.7 7.6 28.6 6 24 6 14.1 6 6 14.1 6 24s8.1 18 18 18c9 0 17.2-6.5 17.2-18 0-1.2-.1-2.4-.4-3.5z"/>
+          <path fill="#FF3D00" d="M8.7 14.7l5.9 4.3C16.3 15.7 19.9 13 24 13c2.6 0 5 .9 6.9 2.5l5.1-5.1C32.7 7.6 28.6 6 24 6c-6.5 0-12.1 3.6-15.3 8.7z"/>
+          <path fill="#4CAF50" d="M24 42c4.5 0 8.6-1.5 11.8-4.2l-5.5-4.5c-1.9 1.3-4.3 2.1-6.3 2.1-5.3 0-9.7-3-11.3-7.2l-5.9 4.5C9.9 38.3 16.4 42 24 42z"/>
+          <path fill="#1976D2" d="M43.6 20.5H42V20.4H24v7.2h11.3c-.8 2.4-2.4 4.4-4.5 5.8l5.5 4.5C39.7 35.5 42 30.2 42 24c0-1.2-.1-2.4-.4-3.5z"/>
+        </svg>
+        <span>Đăng nhập với Google</span>
+      </button>
+    </div>
+
+    <div id="startOverlay">
+      <div id="turnstileHeading">Confirm You're Not a Bot</div>
+      <div class="cf-turnstile"
+           id="cfTurnstileWidget"
+           data-sitekey="0x4AAAAAAEmfYUxpHgUZDomF"
+           data-theme="dark"
+           data-callback="onTurnstileVerified"
+           data-expired-callback="onTurnstileExpired"
+           data-error-callback="onTurnstileExpired"></div>
+      <button id="startBtn">Bấm để bắt đầu</button>
+
+      <div id="madeByFooter">
+        <span class="made-by-label">Made by</span>
+        <a href="https://github.com/vinhdubaii" target="_blank" rel="noopener noreferrer" class="made-by-link">
+          <img src="https://github.com/Vinhdubaii.png" alt="Vinhdubaii" class="made-by-avatar">
+          <span>Vinhdubaii</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <audio id="bgAudio" src="https://res.cloudinary.com/dlrax6e5x/video/upload/v1788422190/nlrxi1nzrxs0czncdwto.mp3" preload="auto"></audio>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/auth.js"></script>
+<script>
+  // Đã đăng nhập sẵn (session còn hạn) -> khỏi xem lại welcome, vào thẳng trang chính.
+  cm_ensureCookieSynced().then(session => {
+    if (session) window.location.href = '/';
+  });
+
+  const startOverlay = document.getElementById('startOverlay');
+  const startBtn = document.getElementById('startBtn');
+
+  // Cloudflare Turnstile gọi hàm này (qua data-callback) kèm token khi user pass check.
+  // Không tin token mù quáng — gửi lên Pages Function để verify thật với Cloudflare trước khi mở khoá nút.
+  function onTurnstileVerified(token) {
+    fetch('/api/verify-turnstile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token })
+    })
+      .then(r => r.json())
+      .then(data => {
+        if (data.success) {
+          startBtn.classList.add('ready');
+        } else if (window.turnstile) {
+          turnstile.reset('#cfTurnstileWidget');
+        }
+      })
+      .catch(() => {
+        if (window.turnstile) turnstile.reset('#cfTurnstileWidget');
+      });
+  }
+  // Token hết hạn hoặc lỗi -> khoá lại nút, bắt check lại.
+  function onTurnstileExpired() {
+    startBtn.classList.remove('ready');
+  }
+
+  const introOrb = document.getElementById('introOrb');
+  const gradientBg = document.getElementById('gradientBg');
+  const logoWrap = document.getElementById('logoWrap');
+  const headline = document.getElementById('headline');
+  const nextBtn = document.getElementById('nextBtn');
+  const stage = document.getElementById('stage');
+  const audio = document.getElementById('bgAudio');
+
+  const EXPAND_AT   = 5200;   // orb -> full-screen gradient + logo in
+  const SWAP_AT     = 8000;   // logo -> headline words
+  const WORDS_DUR   = 900;    // time for the last word to finish rising
+  const BTN_AFTER   = 250;    // extra pause before the arrow button appears
+
+  // ---------- Phase 2: NEAT animated gradient ----------
+  // Thư viện NEAT (đã gồm sẵn three.js) tải từ CDN, pin cứng version 1.1.0.
+  // Tải sẵn module ngay từ đầu để lúc reveal không phải chờ mạng.
+  // Watermark của NEAT được giữ nguyên (chưa mua license).
+  const NEAT_URL = 'https://cdn.jsdelivr.net/npm/@firecms/neat@1.1.0/dist/index.es.js';
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const gradientCanvas = document.getElementById('gradient');
+
+  const neatConfig = {
+    colors: [
+      { color: '#FF5772', enabled: true },
+      { color: '#4CB4BB', enabled: true },
+      { color: '#FFC600', enabled: true },
+      { color: '#8B6AE6', enabled: true },
+      { color: '#2E0EC7', enabled: true },
+      { color: '#FF9A9E', enabled: true },
+    ],
+    speed: 4,
+    horizontalPressure: 3,
+    verticalPressure: 4,
+    waveFrequencyX: 2,
+    waveFrequencyY: 3,
+    waveAmplitude: 5,
+    secondaryWaveEnabled: false,
+    secondaryWaveFrequencyX: 3,
+    secondaryWaveFrequencyY: 3,
+    secondaryWaveAmplitude: 5,
+    secondaryWaveSpeed: 0.6,
+    secondaryWaveAngle: 1,
+    shadows: 1,
+    highlights: 5,
+    colorBrightness: 1,
+    colorSaturation: 7,
+    wireframe: false,
+    antialias: false,
+    colorBlending: 8,
+    backgroundColor: '#003FFF',
+    backgroundAlpha: 1,
+    grainScale: 0,
+    grainSparsity: 0,
+    grainIntensity: 0,
+    grainSpeed: 1,
+    resolution: 1,
+    yOffset: 33843,
+    yOffsetWaveMultiplier: 4,
+    yOffsetColorMultiplier: 4,
+    yOffsetFlowMultiplier: 4,
+    flowDistortionA: 2.7823694885134405,
+    flowDistortionB: 3.4252832240805455,
+    flowScale: 2.384911977485561,
+    flowEase: 0.27262854117333857,
+    flowEnabled: true,
+    enableProceduralTexture: false,
+    transparentTextureVoid: false,
+    textureMode: 'bitmap',
+    bakeEdgeSoftness: 1,
+    textureVoidLikelihood: 0.3488480216422397,
+    textureVoidWidthMin: 82.14515925900633,
+    textureVoidWidthMax: 336.64717963382964,
+    textureBandDensity: 2.3785288079606874,
+    textureColorBlending: 0.04384029224534886,
+    textureSeed: 7828,
+    textureEase: 0.5,
+    proceduralBackgroundColor: '#02070A',
+    textureShapeTriangles: 20,
+    textureShapeCircles: 15,
+    textureShapeBars: 15,
+    textureShapeSquiggles: 10,
+    domainWarpEnabled: false,
+    domainWarpIntensity: 0,
+    domainWarpScale: 3,
+    vignetteIntensity: 0,
+    vignetteRadius: 0.8,
+    fresnelEnabled: false,
+    fresnelPower: 2,
+    fresnelIntensity: 0.5,
+    fresnelColor: '#FFFFFF',
+    iridescenceEnabled: false,
+    iridescenceIntensity: 0.5,
+    iridescenceSpeed: 1,
+    prismEdgeEnabled: false,
+    prismEdgeIntensity: 0.5,
+    prismEdgeThinness: 3,
+    prismEdgeSpread: 1,
+    prismEdgeSpeed: 0.5,
+    prismEdgeRipple: 1,
+    bloomIntensity: 0,
+    bloomThreshold: 0.7,
+    chromaticAberration: 0,
+    shapeType: 'plane',
+    shapeRotationX: 0,
+    shapeRotationY: 0,
+    shapeRotationZ: 0,
+    shapeAutoRotateSpeedX: 0,
+    shapeAutoRotateSpeedY: 0,
+    sphereRadius: 15,
+    torusRadius: 15,
+    torusTube: 5,
+    cylinderRadius: 10,
+    cylinderHeight: 40,
+    planeBend: 0,
+    planeTwist: 0,
+    silhouetteFade: 0.25,
+    cylinderFade: 0.08,
+    ribbonFade: 0.05,
+    flatShading: true,
+    cameraLock: true,
+    cameraX: 0,
+    cameraY: 0,
+    cameraZ: 0,
+    cameraRotationX: 0,
+    cameraRotationY: 0,
+    cameraRotationZ: 0,
+    cameraZoom: 1,
+  };
+
+  // Tải sẵn module; nếu lỗi mạng thì để null, nền gradient tĩnh cũ vẫn hiện.
+  const neatModulePromise = import(NEAT_URL).catch(err => {
+    console.warn('Không tải được NEAT, dùng nền gradient tĩnh.', err);
+    return null;
+  });
+
+  let neatGradient = null;
+
+  async function startNeatGradient(){
+    if (neatGradient) return;
+
+    const mod = await neatModulePromise;
+    if (!mod || neatGradient) return;
+
+    try {
+      neatGradient = new mod.NeatGradient({
+        ref: gradientCanvas,
+        ...neatConfig,
+        // Người dùng bật "giảm chuyển động" -> vẫn vẽ NEAT nhưng đứng yên (speed 0).
+        speed: reduceMotion ? 0 : neatConfig.speed,
+      });
+    } catch (err) {
+      // Ví dụ thiết bị không hỗ trợ WebGL -> giữ nền gradient tĩnh.
+      console.warn('NEAT khởi tạo thất bại, dùng nền gradient tĩnh.', err);
+    }
+  }
+
+  startBtn.addEventListener('click', () => {
+    // Tắt hẳn tương tác của startBtn ngay lập tức: class "ready" tự set
+    // pointer-events:auto trên chính nó, nên riêng pointer-events:none của
+    // #startOverlay.hide (ở phần tử cha) không đủ để chặn click xuyên qua nó.
+    // Nếu không gỡ ở đây, nút này vẫn "vô hình nhưng bấm được" và đè lên
+    // đúng vị trí của #nextBtn ở màn hình sau, khiến bấm mũi tên lại chạy
+    // nhầm handler của startBtn (phát lại audio) thay vì mở màn đăng nhập.
+    startBtn.classList.remove('ready');
+    startBtn.disabled = true;
+    startOverlay.classList.add('hide');
+
+    audio.currentTime = 0;
+    audio.play().catch(()=>{});
+
+    // Phase 1: blended colors breathing on black
+    introOrb.classList.add('breathe');
+
+    // Phase 2: expand + reveal animated gradient + logo rises in
+    setTimeout(() => {
+      introOrb.classList.remove('breathe');
+      introOrb.classList.add('fadeout');
+
+      gradientBg.classList.add('reveal');
+      gradientBg.classList.add('animate');
+      startNeatGradient();
+
+      logoWrap.classList.add('show');
+    }, EXPAND_AT);
+
+    // Phase 3: logo out, headline words rise in one by one
+    setTimeout(() => {
+      logoWrap.classList.remove('show');
+      logoWrap.classList.add('hide');
+      headline.classList.add('show');
+
+      // arrow button appears only after the words finish rising
+      setTimeout(() => {
+        headline.classList.add('show-btn');
+      }, WORDS_DUR + BTN_AFTER);
+    }, SWAP_AT);
+  });
+
+  const loginScreen = document.getElementById('loginScreen');
+  const googleBtn = document.getElementById('googleBtn');
+
+  nextBtn.addEventListener('click', () => {
+    headline.classList.remove('show', 'show-btn');
+    loginScreen.classList.add('show');
+  });
+
+  googleBtn.addEventListener('click', async () => {
+    googleBtn.disabled = true;
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin + '/welcome.html' }
+    });
+    if (error) {
+      googleBtn.disabled = false;
+      alert('Đăng nhập thất bại: ' + error.message);
+    }
+    // Nếu thành công, trình duyệt sẽ redirect sang Google rồi quay lại đây.
+  });
+
+  // Khi Supabase xử lý xong OAuth callback (code trong URL) và tạo session,
+  // sự kiện SIGNED_IN sẽ bắn ra -> đồng bộ cookie xong thì vào trang chính.
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_IN' && session) {
+      window.location.href = '/';
+    }
+  });
+</script>
+
+</body>
+</html>
