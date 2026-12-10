@@ -1,8 +1,9 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import type { PhotoItem } from '../data/DataContext'
-import { cachedRatio, measureRatio, type Ratio } from '../lib/aspect'
+import { knownRatio, measureRatio, type Ratio } from '../lib/aspect'
 import { downloadPhoto } from '../lib/download'
 import { observeOnce } from '../lib/inView'
+import { thumbSrcSet, thumbUrl } from '../lib/thumb'
 import { useDismiss } from '../lib/useDismiss'
 import { BookmarkIcon, DownloadIcon, MoreIcon } from './icons'
 
@@ -17,14 +18,16 @@ interface Props {
 }
 
 /**
- * One pin. Photos are only measured and loaded once they are close to the screen, so a 600-photo
- * album doesn't download everything at once. The cards are memoised: saving one photo re-renders only that card.
+ * One pin. The photo is only loaded once it is close to the screen. Its box has the right shape from
+ * the start when the data file gives its size; otherwise it is measured when it gets close.
+ * The cards are memoised: saving one photo re-renders only that card.
  */
 export const PhotoCard = memo(function PhotoCard({ item, index, saved, onOpen, onSave, onAlbum }: Props) {
   const { photo, album } = item
   const ref = useRef<HTMLDivElement>(null)
   const footRef = useRef<HTMLDivElement>(null)
-  const [ratio, setRatio] = useState<Ratio | undefined>(() => cachedRatio(photo.url))
+  const [measured, setMeasured] = useState<Ratio>()
+  const ratio = knownRatio(photo) ?? measured
   const [near, setNear] = useState(index < 12)
   const [loaded, setLoaded] = useState(false)
   const [menu, setMenu] = useState(false)
@@ -39,7 +42,7 @@ export const PhotoCard = memo(function PhotoCard({ item, index, saved, onOpen, o
   useEffect(() => {
     if (!near || ratio) return
     let alive = true
-    measureRatio(photo.url).then((r) => alive && setRatio(r))
+    measureRatio(photo.url, thumbUrl(photo.url, 400)).then((r) => alive && setMeasured(r))
     return () => {
       alive = false
     }
@@ -55,7 +58,16 @@ export const PhotoCard = memo(function PhotoCard({ item, index, saved, onOpen, o
         style={{ aspectRatio: ratio ? `${ratio.w} / ${ratio.h}` : '4 / 5' }}
       >
         <button type="button" className="pin-open" aria-label={photo.name} onClick={() => onOpen(index)}>
-          {near && ratio && <img src={photo.url} alt="" decoding="async" onLoad={() => setLoaded(true)} />}
+          {near && ratio && (
+            <img
+              sizes="(max-width: 767px) 50vw, 25vw"
+              srcSet={thumbSrcSet(photo.url)}
+              src={thumbUrl(photo.url, 400)}
+              alt=""
+              decoding="async"
+              onLoad={() => setLoaded(true)}
+            />
+          )}
         </button>
         <button
           type="button"

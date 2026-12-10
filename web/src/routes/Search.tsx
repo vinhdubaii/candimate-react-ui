@@ -36,7 +36,7 @@ export function Search() {
         ) : (
           <>
             <p className="muted result-count">{hits.length} kết quả</p>
-            <Gallery items={hits} />
+            <Gallery key={q} items={hits} />
           </>
         )
       ) : (

@@ -54,7 +54,7 @@ export function AlbumView() {
           <span>Trình chiếu</span>
         </button>
       </header>
-      <Gallery items={items} inAlbum />
+      <Gallery key={album.id} items={items} inAlbum />
     </div>
   )
 }

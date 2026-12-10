@@ -163,8 +163,10 @@ h1, h2 { margin: 0; }
 .result-count { margin: 4px 0 14px; font-size: 14px; }
 
 /* ───────── gallery (masonry of pins) ───────── */
-.gallery { columns: 210px; column-gap: 16px; }
-.pin { break-inside: avoid; margin-bottom: 4px; }
+/* The columns are filled by Gallery.tsx (4 at most), so photos read left to right. */
+.gallery { display: flex; align-items: flex-start; gap: 16px; }
+.gallery-col { flex: 1 1 0; min-width: 0; }
+.pin { margin-bottom: 4px; }
 .pin-media {
   position: relative; border-radius: 16px; overflow: hidden; background: var(--surface);
 }
@@ -265,7 +267,7 @@ h1, h2 { margin: 0; }
   .app-mobile .app-main { padding-bottom: 96px; }
   .page { padding: 12px 8px 24px; }
   .page-head { padding: 0 6px; }
-  .gallery { columns: 2; column-gap: 8px; }
+  .gallery { gap: 8px; }
   .search-head { padding: 8px 0; }
   .album-row-head, .saved-head, .album-header { padding: 0 6px; }
   .album-strip { height: 190px; border-radius: 20px; }

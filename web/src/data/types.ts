@@ -4,6 +4,9 @@ export interface Photo {
   /** full-size image */
   full: string
   name: string
+  /** shape of the photo, filled in by scripts/add-sizes.mjs; only the ratio w/h is used */
+  w?: number
+  h?: number
 }
 
 /** One row of data/<year>/index.json */

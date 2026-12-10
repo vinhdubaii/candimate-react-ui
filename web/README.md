@@ -24,6 +24,15 @@ npm run lint     # oxlint
 (`/api/verify-turnstile`) and the auth middleware don't run there. Use `wrangler pages dev web/dist`
 from the repo root to try the whole thing.
 
+## Photo sizes and the grid
+
+Each photo in `data/` may carry `w` and `h`, so the grid knows its shape before downloading it.
+`npm run build` fills in missing ones on the build's copy (`scripts/add-sizes.mjs`). To save them into
+the repo instead, run `npm run sizes` and commit `data/`; later builds then have nothing to fetch.
+
+The grid (`src/components/Gallery.tsx`) has at most 4 columns, adds 40 cards at a time as you scroll,
+and asks Cloudinary for a 400px or 800px copy of each photo.
+
 ## Deploying on Cloudflare Pages
 
 - Build command: `cd web && npm ci && npm run build`
