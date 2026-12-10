@@ -20,49 +20,6 @@ function albumFileToId(file) {
   return 'album-' + file.replace('.json', '').replace(/[^a-z0-9]/gi, '-').toLowerCase();
 }
 
-/* ── WALLPAPERS (đọc từ themes/manifest.json) ── */
-let WALLPAPERS = [];
-async function initWallpaper() {
-  try {
-    WALLPAPERS = await fetch(`${BASE_URL}/themes/manifest.json`).then(r => r.json());
-    if (!Array.isArray(WALLPAPERS)) WALLPAPERS = [];
-  } catch { WALLPAPERS = []; }
-  applyWallpaper();
-  buildWallpaperPicker();
-}
-function applyWallpaper() {
-  if (localStorage.getItem('perfSaver') === 'on') return; // Tiết kiệm hiệu năng: không tải ảnh nền
-  if (!WALLPAPERS.length) return; // chưa có ảnh nào trong themes/ — giữ nền mặc định CSS
-  const chosen = localStorage.getItem('wallpaperChoice'); // null/'' = random
-  let url;
-  if (chosen && WALLPAPERS.includes(chosen)) url = chosen;
-  else url = WALLPAPERS[Math.floor(Math.random() * WALLPAPERS.length)];
-  document.body.style.backgroundImage = `url('${BASE_URL}/themes/${url}')`;
-}
-function buildWallpaperPicker() {
-  const grid = $('wallpaper-grid'); if (!grid) return;
-  grid.innerHTML = '';
-  if (!WALLPAPERS.length) { grid.innerHTML = '<p style="font-size:11px;color:var(--muted);grid-column:1/-1;">Chưa có ảnh nền nào trong themes/</p>'; return; }
-  const chosen = localStorage.getItem('wallpaperChoice') || '';
-
-  const randomItem = document.createElement('div');
-  randomItem.className = 'wallpaper-item random-item' + (chosen === '' ? ' active' : '');
-  randomItem.innerHTML = '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>Ngẫu nhiên';
-  randomItem.addEventListener('click', () => { localStorage.removeItem('wallpaperChoice'); applyWallpaper(); buildWallpaperPicker(); });
-  grid.appendChild(randomItem);
-
-  WALLPAPERS.forEach(file => {
-    const item = document.createElement('div');
-    item.className = 'wallpaper-item' + (chosen === file ? ' active' : '');
-    const img = document.createElement('img');
-    img.src = `${BASE_URL}/themes/${file}`; img.loading = 'lazy';
-    item.appendChild(img);
-    item.addEventListener('click', () => { localStorage.setItem('wallpaperChoice', file); applyWallpaper(); buildWallpaperPicker(); });
-    grid.appendChild(item);
-  });
-}
-initWallpaper();
-
 /* ── STATE ── */
 let YEARS       = [];    // e.g. ["2026"]
 let currentYear = null;  // e.g. "2026"
@@ -1178,12 +1135,6 @@ function setPerfSaver(enabled) {
 function applyPerfSaverState() {
   const enabled = localStorage.getItem('perfSaver') === 'on';
   document.body.classList.toggle('perf-saver', enabled);
-  $('wallpaper-grid')?.classList.toggle('disabled', enabled);
-  if (enabled) {
-    document.body.style.backgroundImage = ''; // bỏ ảnh nền đang có, dùng màu phẳng CSS
-  } else {
-    applyWallpaper(); // bật lại thì tải/áp dụng lại ảnh nền như cũ
-  }
 }
 (function initPerfSaverToggleUI() {
   const enabled = localStorage.getItem('perfSaver') === 'on';
