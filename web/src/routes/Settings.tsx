@@ -2,7 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { Avatar } from '../components/Avatar'
 import { LogOutIcon } from '../components/icons'
-import { useSettings, type ThemeChoice } from '../settings/SettingsContext'
+import { useSettings } from '../settings/SettingsContext'
 
 export function Settings() {
   return (
@@ -50,30 +50,12 @@ export function ProfileSettings() {
   )
 }
 
-const THEMES: { value: ThemeChoice; label: string; hint?: string }[] = [
-  { value: 'light', label: 'Sáng' },
-  { value: 'dark', label: 'Tối' },
-  { value: 'auto', label: 'Tự động', hint: 'Phù hợp với cài đặt thiết bị' },
-]
-
 export function DisplaySettings() {
-  const { theme, perfSaver, set } = useSettings()
+  const { perfSaver, set } = useSettings()
   return (
     <>
       <h1>Cài đặt hiển thị</h1>
       <p className="muted">Quản lý cài đặt hiển thị và tùy chọn xem</p>
-
-      <h2>Giao diện</h2>
-      <fieldset className="radios">
-        <legend>Chủ đề</legend>
-        {THEMES.map((t) => (
-          <label key={t.value}>
-            <input type="radio" name="theme" checked={theme === t.value} onChange={() => set('theme', t.value)} />
-            <span>{t.label}</span>
-            {t.hint && <small>{t.hint}</small>}
-          </label>
-        ))}
-      </fieldset>
 
       <h2>Hiệu năng</h2>
       <div className="setting-row">
