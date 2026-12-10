@@ -52,12 +52,12 @@ body {
   font-family: 'DM Sans', sans-serif;
   min-height: 100vh;
   color: var(--text);
-  /* Fixed background wallpaper */
-  background: center/cover fixed no-repeat;
+  background-color: #eef1f0;
   /* Space for floating sidebar */
   padding-left: calc(var(--sb-w) + var(--sb-gap) * 2 + 8px);
   transition: padding-left .25s ease, padding-right .25s ease;
 }
+body.dark { background-color: #202226; }
 
 /* ═══════════════════════════════
    FLOATING SIDEBAR — Desktop
@@ -399,25 +399,6 @@ body.dark .settings-about-link:hover { background: rgba(255,255,255,.08); }
 body.dark .settings-album-item:hover { background: rgba(255,255,255,.08); }
 .settings-album-item + .settings-album-item { margin-top: 2px; }
 .settings-album-count { font-size: 11px; color: var(--accent); margin-left: auto; }
-
-/* ═══════════════════════════════
-   WALLPAPER PICKER (trong Settings)
-═══════════════════════════════ */
-.wallpaper-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
-.wallpaper-item {
-  position: relative; aspect-ratio: 4/3; border-radius: 10px; overflow: hidden;
-  cursor: pointer; border: 2px solid transparent; background: rgba(0,0,0,.15);
-}
-.wallpaper-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.wallpaper-item.active { border-color: var(--accent); }
-.wallpaper-item.active::after {
-  content: '✓'; position: absolute; top: 4px; right: 4px;
-  width: 18px; height: 18px; border-radius: 50%;
-  background: var(--accent); color: #fff; font-size: 11px;
-  display: flex; align-items: center; justify-content: center;
-}
-.wallpaper-item.random-item { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 10px; text-align: center; padding: 4px; }
-.wallpaper-item.random-item svg { width: 20px; height: 20px; }
 
 /* ═══════════════════════════════
    AUTO-HIDE SIDEBAR (desktop)
@@ -989,10 +970,6 @@ body.panel-open .gallery { opacity: 0; pointer-events: none; }
 /* ═══════════════════════════════
    CHẾ ĐỘ TIẾT KIỆM HIỆU NĂNG
 ═══════════════════════════════ */
-/* Bỏ ảnh nền, đổi sang màu phẳng */
-body.perf-saver { background-image: none !important; background-color: #eef1f0; }
-body.perf-saver.dark { background-color: #202226; }
-
 /* Bỏ blur — toàn bộ UI kính mờ (sidebar, settings, modal, top search bar)
    dùng chung biến --glass-bg/--glass-blur nên chỉ cần override 2 biến này */
 body.perf-saver:not(.dark) { --glass-blur: none; --glass-bg: rgb(245, 248, 250); }
@@ -1009,13 +986,7 @@ body.perf-saver .photo-card:hover { transform: none !important; box-shadow: none
 body.perf-saver .photo-card:hover img,
 body.perf-saver .sb-suggest-item:hover img,
 body.perf-saver .sb-sr-item:hover img,
-body.perf-saver .wallpaper-item:hover,
 body.perf-saver .sb-logo-btn:hover { transform: none !important; }
-
-/* Wallpaper picker bị vô hiệu hoá + báo mờ khi đang bật tiết kiệm */
-.wallpaper-picker-note { display: none; font-size: 11px; color: var(--muted); margin: -4px 0 10px; line-height: 1.5; }
-body.perf-saver .wallpaper-picker-note { display: block; }
-body.perf-saver .wallpaper-grid { opacity: .4; pointer-events: none; }
 
 /* ═══════════════════════════════
    TRANG YÊU THÍCH
