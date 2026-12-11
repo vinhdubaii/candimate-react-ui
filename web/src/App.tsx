@@ -6,6 +6,7 @@ import { Spinner } from './components/Spinner'
 import { SlideshowProvider } from './slideshow/SlideshowContext'
 import { AlbumView } from './routes/AlbumView'
 import { Home } from './routes/Home'
+import { PinView } from './routes/PinView'
 import { Saved } from './routes/Saved'
 import { Search } from './routes/Search'
 import { DisplaySettings, ProfileSettings, Settings } from './routes/Settings'
@@ -39,6 +40,7 @@ export default function App() {
               <Route path="/search" element={<Search />} />
               <Route path="/albums" element={<Navigate to="/search" replace />} />
               <Route path="/albums/:id" element={<AlbumView />} />
+              <Route path="/pin/:id" element={<PinView />} />
               <Route path="/saved" element={<Saved />} />
               <Route path="/settings" element={<Settings />}>
                 <Route index element={<ProfileSettings />} />

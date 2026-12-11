@@ -280,6 +280,114 @@ h1, h2 { margin: 0; }
   .settings-nav { display: flex; gap: 20px; }
 }
 
+/* ───────── pin page ───────── */
+.gallery { position: relative; }
+.gallery-lead { position: absolute; top: 0; left: 0; z-index: 2; }
+.pin-card {
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 40%, 400px);
+  border: 1px solid var(--line); border-radius: 32px; background: var(--bg);
+}
+.pin-card[data-landscape] { grid-template-columns: minmax(0, 1fr) clamp(300px, 32%, 420px); }
+.pin-card[data-stacked] { grid-template-columns: minmax(0, 1fr); }
+/* not cropped: the cell takes the photo's shape, held between a usable minimum and about one screen */
+.pin-photo {
+  position: relative; align-self: start; width: 100%; min-height: 480px; max-height: max(480px, calc(100dvh - 110px));
+  overflow: hidden; border-radius: 31px 0 0 31px; background: var(--surface);
+}
+.pin-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.pin-card[data-stacked] .pin-photo { min-height: 200px; max-height: calc(100dvh - 140px); border-radius: 31px 31px 0 0; }
+.pin-float {
+  position: absolute; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0;
+  border-radius: 50%; background: var(--bg); color: var(--fg); box-shadow: 0 2px 10px rgb(0 0 0 / 0.25);
+}
+.pin-back { top: 16px; left: 16px; }
+.pin-expand { right: 16px; bottom: 16px; }
+
+/* the panel never makes the card taller than the photo: its comments scroll */
+.pin-panel { position: relative; min-width: 0; }
+.pin-panel-in { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 16px 20px; }
+.pin-card[data-stacked] .pin-panel-in { position: static; }
+.pin-actions { display: flex; align-items: center; gap: 2px; }
+.pin-action {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; height: 44px; padding: 0 8px;
+  border: 0; border-radius: 999px; background: transparent; color: var(--fg); font-weight: 700; font-size: 15px;
+}
+.pin-action:hover { background: var(--surface); }
+.pin-action:disabled { cursor: default; }
+.pin-action[data-liked] { color: #e60023; }
+.pin-menu { position: relative; }
+.pin-menu .menu { left: 0; right: auto; }
+.pin-action-save {
+  margin-left: auto; height: 44px; flex: none; padding: 0 18px; border: 0; border-radius: 999px; background: var(--fg);
+  color: var(--bg); font-weight: 700; font-size: 15px;
+}
+.pin-action-save[data-saved] { background: var(--surface); color: var(--fg); }
+.pin-meta { margin-top: 12px; }
+.pin-album { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 6px; font-size: 14px; }
+.pin-album a { font-weight: 700; text-decoration: none; }
+.pin-album a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pin-album span { font-size: 12px; }
+.pin-meta h1 { font-size: 1.5rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.pin-count { margin: 18px 0 8px; font-size: 1rem; font-weight: 700; }
+.pin-comments { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.pin-card[data-stacked] .pin-comments { max-height: 360px; }
+
+.comment { display: flex; gap: 10px; padding: 8px 0; }
+.comment-avatar { width: 32px; height: 32px; font-size: 14px; }
+.comment-main { min-width: 0; flex: 1; }
+.comment-body { margin: 0; font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment-meta { display: flex; align-items: center; gap: 12px; margin-top: 2px; font-size: 12px; color: var(--muted); }
+.comment-meta button, .comments-error button { padding: 2px 0; border: 0; background: transparent; font-weight: 700; }
+.comments-error button { text-decoration: underline; }
+.comments-status { display: grid; place-items: center; padding: 16px 0; }
+.comments-empty { margin: 8px 0; font-size: 14px; color: var(--muted); }
+.comments-error { margin: 8px 0; font-size: 13px; color: #e60023; }
+.comments-more, .pin-all, .pin-invite {
+  border: 0; background: transparent; padding: 8px 0; font-weight: 700; font-size: 14px;
+}
+.comment-form-wrap { padding-top: 10px; }
+.comment-form {
+  display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 6px 4px 18px; border: 1px solid var(--line);
+  border-radius: 999px; background: var(--surface);
+}
+.comment-form:focus-within { border-color: var(--fg); }
+/* 16px: smaller text makes iOS zoom the page when the field gets focus */
+.comment-form input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: 16px; }
+.comment-form button {
+  flex: none; height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 700;
+}
+.comment-form button:disabled { opacity: 0.6; }
+
+.toast {
+  position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60; transform: translateX(-50%);
+  max-width: calc(100% - 32px); width: max-content; padding: 10px 18px; border-radius: 999px; background: var(--fg);
+  color: var(--bg); font-size: 14px; font-weight: 600; text-align: center;
+}
+
+@media (max-width: 767px) {
+  .app-mobile[data-pin] .app-main { padding-bottom: env(safe-area-inset-bottom); }
+  .pin-page { padding-top: max(8px, env(safe-area-inset-top)); }
+  .pin-card { border: 0; border-radius: 0; margin-bottom: 8px; }
+  .pin-card[data-stacked] .pin-photo { border-radius: 24px; min-height: 180px; }
+  .pin-back { top: 10px; left: 10px; }
+  .pin-expand { right: 10px; bottom: 10px; }
+  .pin-panel-in { padding: 6px 4px 0; }
+  .pin-meta { margin-top: 6px; padding: 0 6px; }
+  .pin-meta h1 { font-size: 1.25rem; }
+  .pin-preview { min-height: 64px; margin-top: 10px; padding: 0 6px; }
+
+  .comments-screen {
+    position: fixed; inset: 0 0 auto 0; z-index: 50; display: flex; flex-direction: column; height: 100dvh; background: var(--bg);
+  }
+  .comments-screen-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: max(8px, env(safe-area-inset-top)) 8px 8px; border-bottom: 1px solid var(--line);
+  }
+  .comments-screen-top h2 { font-size: 1rem; font-weight: 700; }
+  .comments-screen-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 16px; }
+  .comments-screen .comment-form-wrap { padding: 8px 12px max(10px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+}
+
 /* ───────── lightbox & slideshow (always dark, whatever the theme) ───────── */
 dialog.lightbox, dialog.slideshow {
   position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none;
@@ -326,5 +434,35 @@ dialog.slideshow::backdrop { background: rgb(0 0 0 / 0.96); }
 .ss-fill { position: absolute; inset: 0; background: #fff; transform-origin: left; }
 .ss-fill-run { transform: scaleX(0); animation: ss-fill 5s linear forwards; }
 @keyframes ss-fill { to { transform: scaleX(1); } }
+
+/* ───────── lightbox on phones (TouchLightbox.tsx) ───────── */
+dialog.tl {
+  position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: transparent; color: #fff; overflow: hidden; overscroll-behavior: contain; touch-action: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+dialog.tl::backdrop { background: transparent; }
+/* its own layer so swiping down can fade it and show the page */
+.tl-bg { position: absolute; inset: 0; transition: background-color 0.4s ease; }
+.tl-stage { position: absolute; inset: 0; touch-action: none; overflow: hidden; }
+.tl-track, .tl-slide, .tl-photo { position: absolute; inset: 0; }
+.tl-photo { transform-origin: 50% 50%; }
+.tl-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.tl-close, .tl-more { position: absolute; top: max(12px, env(safe-area-inset-top)); }
+.tl-close { left: 12px; }
+.tl-more { right: 12px; }
+.tl-more .menu { color: var(--fg); }
+.tl-grab {
+  position: absolute; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  display: grid; justify-items: center; gap: 8px; padding: 8px 16px; border: 0; background: transparent; color: #fff;
+  font-size: 13px; white-space: nowrap; text-shadow: 0 1px 4px rgb(0 0 0 / 0.8);
+}
+.tl-grab span { width: 40px; height: 5px; border-radius: 3px; background: rgb(255 255 255 / 0.75); }
+.tl-close, .tl-more, .tl-grab { transition: opacity 0.2s, visibility 0.2s; }
+dialog.tl:not([data-chrome]) :is(.tl-close, .tl-more, .tl-grab),
+dialog.tl[data-swiping='swipe-down'] :is(.tl-close, .tl-more, .tl-grab) { opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .tl-bg, .tl-close, .tl-more, .tl-grab { transition: none; }
+}
 
 :root.perf-saver * { transition: none !important; }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Gallery } from '../components/Gallery'
 import { ChevronLeftIcon, SlideshowIcon } from '../components/icons'
@@ -12,10 +12,6 @@ export function AlbumView() {
   const startSlideshow = useStartSlideshow()
   const album = albums.find((a) => a.id === id)
   const items = useMemo(() => album?.photos.map((photo) => ({ photo, album })) ?? [], [album])
-
-  useEffect(() => {
-    window.scrollTo({ top: 0 })
-  }, [id])
 
   if (status === 'loading') {
     return (

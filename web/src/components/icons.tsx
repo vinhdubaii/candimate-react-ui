@@ -99,3 +99,20 @@ export const ChevronDownIcon = (p: IconProps) => (
 export const ArrowUpRightIcon = (p: IconProps) => (
   <Svg {...p}><path d="M7 17 17 7M8 7h9v9" /></Svg>
 )
+export const HeartIcon = ({ filled, ...p }: IconProps & { filled?: boolean }) => (
+  <Svg {...p} fill={filled ? 'currentColor' : 'none'}>
+    <path d="M12 20.5C-4 11 5.5-1 12 6.5 18.500-1 28 11 12 20.500z" />
+  </Svg>
+)
+export const CommentIcon = (p: IconProps) => (
+  <Svg {...p}><path d="M21 11.500a8.500 8.500 0 0 1-12.600 7.4L3 21l2.100-5.400A8.500 8.500 0 1 1 21 11.500z" /></Svg>
+)
+export const ShareIcon = (p: IconProps) => (
+  <Svg {...p}><path d="M12 15V3M7.500 7.500 12 3l4.500 4.500M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8" /></Svg>
+)
+export const ExpandIcon = (p: IconProps) => (
+  <Svg {...p}><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" /></Svg>
+)
+export const ArrowLeftIcon = (p: IconProps) => (
+  <Svg {...p}><path d="M20 12H4M11 5l-7 7 7 7" /></Svg>
+)

@@ -50,6 +50,7 @@ Pages answers unknown paths such as `/albums/<id>` with `index.html`, which is w
 | `/` | Home: every photo in one random order. |
 | `/search` | Search and Albums in one place. Empty field: the list of albums. Typing: photos matching by name (`?q=`). |
 | `/albums/:id` | One album. `/albums` redirects to `/search`. |
+| `/pin/:id` | One photo: likes, comments and related photos. `:id` is the Cloudinary public id. Tapping a photo anywhere comes here. |
 | `/saved` | Saved photos, newest first. On phones this is the Account tab. |
 | `/settings`, `/settings/display` | Profile (read-only, from Google) and display settings (theme: light / dark / auto, performance saver). |
 
@@ -58,8 +59,16 @@ Signing in on `welcome.html` stores the Supabase session that the app reads.
 ## Layout
 
 - **Desktop (768px and up)**: `Rail` on the left (home, search, slideshow, upload, saved, and a gear that opens `SettingsFlyout`), `TopBar` with the search field and account menu.
-- **Phones**: `MobileTabs` (home, search, account) at the bottom; the search field sits at the top of `/search`.
+- **Phones**: `MobileTabs` (home, search, account) at the bottom, hidden on the pin page; the search field sits at the top of `/search`.
 - **Theme**: tokens in `src/index.css` (`--bg`, `--fg`, `--surface`...), chosen by `data-theme` on `<html>`. `SettingsContext` resolves "auto" against the device.
+
+## Pin page, lightbox, likes and comments
+
+- The pin page is `src/routes/PinView.tsx`. The lightbox opens only from its ⤢ button: `Lightbox.tsx` on desktop,
+  `TouchLightbox.tsx` on phones (swipe sideways, down to close, up for comments, pinch or double tap to zoom).
+- Scroll position per history entry is handled in `src/lib/useScrollMemory.ts`.
+- Likes and comments go straight to Supabase (`src/social/`). Run `supabase/tim-va-comment.sql` once in the
+  Supabase SQL Editor; Row Level Security does the protection. "Lưu" is separate and stays in this browser.
 
 ## Music player (paused)
 
