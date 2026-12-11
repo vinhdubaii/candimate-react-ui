@@ -451,7 +451,16 @@ dialog.tl::backdrop { background: transparent; }
 .tl-close, .tl-more { position: absolute; top: max(12px, env(safe-area-inset-top)); }
 .tl-close { left: 12px; }
 .tl-more { right: 12px; }
-.tl-more .menu { color: var(--fg); }
+.tl .icon-btn.on-photo { background: rgb(0 0 0 / 0.45); }
+.tl-scrim { position: absolute; inset: 0; z-index: 1; background: rgb(0 0 0 / 0.35); }
+.tl-sheet {
+  position: absolute; z-index: 2; inset: auto 0 0; display: grid; padding: 12px 12px max(16px, env(safe-area-inset-bottom));
+  border-radius: 20px 20px 0 0; background: var(--bg); color: var(--fg);
+}
+.tl-sheet button {
+  display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 12px; border: 0; background: transparent;
+  font-size: 16px; font-weight: 600; text-align: left;
+}
 .tl-grab {
   position: absolute; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%);
   display: grid; justify-items: center; gap: 8px; padding: 8px 16px; border: 0; background: transparent; color: #fff;

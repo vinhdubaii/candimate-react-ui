@@ -15,6 +15,8 @@ export interface PinState {
   list?: string
   /** phones: the full-screen comments are open (a history entry of their own) */
   comments?: boolean
+  /** phones: the full-screen viewer is open (also an entry of its own) */
+  viewer?: boolean
 }
 
 // The lists themselves are too big for history.state. After a reload they are gone and the pin page

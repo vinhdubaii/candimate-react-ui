@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { dominantColor } from '../lib/dominantColor'
 import { downloadPhoto } from '../lib/download'
 import { pinPath } from '../lib/pin'
 import { sharePin } from '../lib/share'
-import { useDismiss } from '../lib/useDismiss'
 import { useToast } from '../lib/useToast'
 import { useSettings } from '../settings/SettingsContext'
 import { useViewer } from '../viewer/ViewerContext'
@@ -47,17 +46,11 @@ function Viewer() {
   const backdrop = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
-  const menuBox = useRef<HTMLDivElement>(null)
 
   const [chrome, setChrome] = useState(true)
   const [menu, setMenu] = useState(false)
   const [color, setColor] = useState('#000')
   const [toast, showToast] = useToast()
-  useDismiss(
-    menu,
-    menuBox,
-    useCallback(() => setMenu(false), []),
-  )
 
   const gesture = useRef({
     pointers: new Map<number, Point>(),
@@ -71,8 +64,11 @@ function Viewer() {
     pinch: { distance: 1, middle: { x: 0, y: 0 } },
     tap: null as (Point & { t: number }) | null,
     tapTimer: 0,
+    downAt: 0,
     busy: 0, // the timer of the animation in progress
   })
+
+  const themeMeta = useRef<HTMLMetaElement>(null)
 
   useEffect(() => {
     const el = dialog.current
@@ -82,12 +78,45 @@ function Viewer() {
     document.body.style.overflow = 'hidden'
     root.style.overscrollBehavior = 'none' // no pull-to-refresh
     const g = gesture.current
+    // iOS Safari zooms the page on pinch regardless of touch-action
+    const noZoom = (e: Event) => e.preventDefault()
+    document.addEventListener('gesturestart', noZoom)
+    // the browser's bar takes the background colour while open
+    const found = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    const meta = found ?? document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'theme-color' }))
+    const theme = meta.content
+    themeMeta.current = meta
     return () => {
+      document.removeEventListener('gesturestart', noZoom)
+      if (found) meta.content = theme
+      else meta.remove()
       document.body.style.overflow = before.overflow
       root.style.overscrollBehavior = before.overscroll
       clearTimeout(g.tapTimer)
       clearTimeout(g.busy)
     }
+  }, [])
+
+  useEffect(() => {
+    if (themeMeta.current) themeMeta.current.content = color
+  }, [color])
+
+  // rotation or resize: drop the gesture in progress and fit the photo again
+  const reset = useRef(() => {})
+  useEffect(() => {
+    reset.current = () => {
+      const g = gesture.current
+      if (g.busy) return
+      g.pointers.clear()
+      g.mode = 'idle'
+      g.zoom = { s: 1, x: 0, y: 0 }
+      snapBack()
+    }
+  })
+  useEffect(() => {
+    const onResize = () => reset.current()
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
   }, [])
 
   useEffect(() => {
@@ -199,7 +228,7 @@ function Viewer() {
     const g = gesture.current
     const now = performance.now()
     clearTimeout(g.tapTimer)
-    if (g.tap && now - g.tap.t < DOUBLE_TAP_MS && distance(g.tap, point) < 40) {
+    if (g.tap && g.downAt - g.tap.t < DOUBLE_TAP_MS && distance(g.tap, point) < 40) {
       g.tap = null
       if (g.zoom.s > 1) applyZoom({ s: 1, x: 0, y: 0 }, true)
       else {
@@ -228,6 +257,9 @@ function Viewer() {
     e.currentTarget.setPointerCapture(e.pointerId)
     g.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
     if (g.pointers.size === 1) {
+      // a second press in time must not let the first tap's action run
+      clearTimeout(g.tapTimer)
+      g.downAt = performance.now()
       g.mode = 'press'
       startDrag({ x: e.clientX, y: e.clientY })
     } else if (g.pointers.size === 2) {
@@ -271,7 +303,6 @@ function Viewer() {
       if (Math.hypot(dx, dy) < SLOP) return
       clearTimeout(g.tapTimer)
       g.tap = null
-      setMenu(false)
       // zoomed in, a drag only ever pans
       g.mode = g.zoom.s > 1 ? 'pan' : Math.abs(dx) > Math.abs(dy) ? 'swipe-x' : dy > 0 ? 'swipe-down' : 'swipe-up'
       if (g.mode !== 'pan') dialog.current?.setAttribute('data-swiping', g.mode)
@@ -311,8 +342,7 @@ function Viewer() {
 
     if (cancelled) return snapBack()
     if (mode === 'press') {
-      if (menu) setMenu(false)
-      else tap({ x: e.clientX, y: e.clientY })
+      tap({ x: e.clientX, y: e.clientY })
     } else if (mode === 'swipe-x') {
       const far = Math.abs(dx) > stage.current!.clientWidth * 0.25
       const flicked = Math.abs(speed.x) > FLICK && Math.abs(dx) > 30 && speed.x * dx > 0
@@ -341,8 +371,11 @@ function Viewer() {
       aria-label={photo.name}
       onCancel={(e) => {
         e.preventDefault()
-        close()
+        if (menu) setMenu(false)
+        else close()
       }}
+      // Android may close the dialog itself on a repeated Back
+      onClose={close}
     >
       <div className="tl-bg" ref={backdrop} style={{ backgroundColor: color }} />
       <div
@@ -375,7 +408,7 @@ function Viewer() {
       <button type="button" className="icon-btn on-photo tl-close" aria-label="Đóng" onClick={close} autoFocus>
         <CloseIcon />
       </button>
-      <div className="tl-more" ref={menuBox}>
+      <div className="tl-more">
         <button
           type="button"
           className="icon-btn on-photo"
@@ -386,8 +419,10 @@ function Viewer() {
         >
           <MoreIcon />
         </button>
+      </div>
+      {menu && <div className="tl-scrim" onClick={() => setMenu(false)} />}
         {menu && (
-          <div className="menu" role="menu">
+          <div className="tl-sheet" role="menu">
             <button
               type="button"
               role="menuitem"
@@ -412,7 +447,6 @@ function Viewer() {
             </button>
           </div>
         )}
-      </div>
       <button type="button" className="tl-grab" onClick={closeToComments}>
         <span aria-hidden="true" />
         Vuốt lên để xem nhận xét

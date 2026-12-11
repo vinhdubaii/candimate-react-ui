@@ -62,7 +62,7 @@ export function PinView() {
 function Pin({ item }: { item: PhotoItem }) {
   const { photo, album } = item
   const { shuffled } = useData()
-  const { open } = useViewer()
+  const { open, close } = useViewer()
   const mobile = useIsMobile()
   const navigate = useNavigate()
   const location = useLocation()
@@ -102,12 +102,39 @@ function Pin({ item }: { item: PhotoItem }) {
     }
     const listId = saveList(list)
     open(list, index, (last, toComments) => {
-      const next: PinState = { album: last.album.id, list: listId }
-      // swiped to another photo: show that one here, without adding a step to Back
-      if (last.photo.url !== photo.url) navigate(pinPath(last.photo), { replace: true, state: next })
-      if (toComments) navigate(pinPath(last.photo), { state: { ...next, comments: true } })
+      left.current = { last, toComments, listId }
+      // phones: leave the viewer's history entry first; the effect below does the rest
+      if ((window.history.state as { usr?: PinState } | null)?.usr?.viewer) navigate(-1)
+      else if (!mobile) settle()
     })
+    // phones: an entry of its own, so the system Back closes the viewer
+    if (mobile) navigate(location.pathname, { replace: viewerEntry, state: { ...state, viewer: true } })
   }
+
+  const left = useRef<{ last: PhotoItem; toComments: boolean; listId: string } | null>(null)
+  function settle() {
+    const done = left.current
+    if (!done) return
+    left.current = null
+    const { last, toComments, listId } = done
+    const next: PinState = { album: last.album.id, list: listId }
+    // swiped to another photo: show that one here, without adding a step to Back
+    if (last.photo.url !== photo.url) navigate(pinPath(last.photo), { replace: true, state: next })
+    if (toComments) navigate(pinPath(last.photo), { state: { ...next, comments: true } })
+  }
+
+  const viewerEntry = Boolean(state.viewer)
+  const wasInViewer = useRef(false)
+  useEffect(() => {
+    if (viewerEntry) {
+      wasInViewer.current = true
+      return
+    }
+    if (!wasInViewer.current) return
+    wasInViewer.current = false
+    close() // system Back: the viewer is still open
+    settle()
+  })
 
   const share = () => void sharePin(pinPath(photo), photo.name, mobile).then(showToast)
   const like = () => void social.toggleLike().then(showToast)
